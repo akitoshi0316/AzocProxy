@@ -1,6 +1,18 @@
 import { PROXY_PATH, publicTarget, rewriteHtml, rewriteCss } from "@/lib/proxy-rewrite";
 import { clientKey, checkGuard, guardResponse, recordOutcome } from "@/lib/proxy-guard";
 
+// Optional upstream relay: set UPSTREAM_PROXY_URL to a fetch-style relay
+// template containing {url} (e.g. https://relay.example/?key=K&url={url}).
+// Falls back to direct fetch on relay failure or when unset.
+function upstreamFetch(target: string, options: RequestInit) {
+  const tpl = process.env["UPSTREAM_PROXY_URL"];
+  if (!tpl || !tpl.includes("{url}")) return fetch(target, options);
+  return fetch(tpl.replace("{url}", encodeURIComponent(target)), options).then(
+    (r) => (r.status >= 500 || r.status === 403 || r.status === 429 ? fetch(target, options) : r),
+    () => fetch(target, options),
+  );
+}
+
 export async function handleProxy(request: Request) {
   const key = clientKey(request);
   const verdict = checkGuard(key);
@@ -26,19 +38,22 @@ export async function handleProxy(request: Request) {
       headers: {
         "user-agent": request.headers.get("user-agent") ?? "Mozilla/5.0 AzocProxy",
         accept: request.headers.get("accept") ?? "*/*",
-        "accept-language": request.headers.get("accept-language") ?? "en",
+        "accept-language": request.headers.get("accept-language") ?? "ja,en;q=0.8",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-site": "none",
+        "upgrade-insecure-requests": "1",
       },
       redirect: "manual",
       signal: AbortSignal.timeout(20000),
     };
-    res = await fetch(url.toString(), options);
+    res = await upstreamFetch(url.toString(), options);
     let redirects = 0;
     while ([301, 302, 303, 307, 308].includes(res.status)) {
       const location = res.headers.get("location");
       if (!location || redirects++ >= 5) throw new Error("Redirect limit exceeded");
       await res.body?.cancel();
       url = publicTarget(location, url.toString());
-      res = await fetch(url.toString(), options);
+      res = await upstreamFetch(url.toString(), options);
     }
   } catch (e) {
     recordOutcome(key, 502);
