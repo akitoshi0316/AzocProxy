@@ -10,11 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ResultsRouteImport } from './routes/results'
+import { Route as WatchRouteImport } from './routes/watch'
 import { Route as PublicProxyRouteImport } from './routes/public/proxy'
+import { Route as PublicYtMediaRouteImport } from './routes/public/yt-media'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultsRoute = ResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchRoute = WatchRouteImport.update({
+  id: '/watch',
+  path: '/watch',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublicProxyRoute = PublicProxyRouteImport.update({
@@ -22,31 +35,54 @@ const PublicProxyRoute = PublicProxyRouteImport.update({
   path: '/public/proxy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PublicYtMediaRoute = PublicYtMediaRouteImport.update({
+  id: '/public/yt-media',
+  path: '/public/yt-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/results': typeof ResultsRoute
+  '/watch': typeof WatchRoute
   '/public/proxy': typeof PublicProxyRoute
+  '/public/yt-media': typeof PublicYtMediaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/results': typeof ResultsRoute
+  '/watch': typeof WatchRoute
   '/public/proxy': typeof PublicProxyRoute
+  '/public/yt-media': typeof PublicYtMediaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/results': typeof ResultsRoute
+  '/watch': typeof WatchRoute
   '/public/proxy': typeof PublicProxyRoute
+  '/public/yt-media': typeof PublicYtMediaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/public/proxy'
+  fullPaths: '/' | '/results' | '/watch' | '/public/proxy' | '/public/yt-media'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/public/proxy'
-  id: '__root__' | '/' | '/public/proxy'
+  to: '/' | '/results' | '/watch' | '/public/proxy' | '/public/yt-media'
+  id:
+    | '__root__'
+    | '/'
+    | '/results'
+    | '/watch'
+    | '/public/proxy'
+    | '/public/yt-media'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ResultsRoute: typeof ResultsRoute
+  WatchRoute: typeof WatchRoute
   PublicProxyRoute: typeof PublicProxyRoute
+  PublicYtMediaRoute: typeof PublicYtMediaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +94,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/results': {
+      id: '/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch': {
+      id: '/watch'
+      path: '/watch'
+      fullPath: '/watch'
+      preLoaderRoute: typeof WatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/public/proxy': {
       id: '/public/proxy'
       path: '/public/proxy'
@@ -65,12 +115,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicProxyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/public/yt-media': {
+      id: '/public/yt-media'
+      path: '/public/yt-media'
+      fullPath: '/public/yt-media'
+      preLoaderRoute: typeof PublicYtMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ResultsRoute: ResultsRoute,
+  WatchRoute: WatchRoute,
   PublicProxyRoute: PublicProxyRoute,
+  PublicYtMediaRoute: PublicYtMediaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

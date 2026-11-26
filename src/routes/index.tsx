@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { encodeTarget } from "@/lib/proxy-rewrite";
+import { extractVideoId } from "@/lib/youtube";
 import logo from "@/assets/azoc-icon.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -22,6 +23,11 @@ function Index() {
   const go = (e: React.FormEvent) => {
     e.preventDefault();
     if (!url.trim()) return;
+    const id = extractVideoId(url);
+    if (id) {
+      window.location.href = `/watch?v=${id}`;
+      return;
+    }
     window.location.href = `/public/proxy?url=${encodeTarget(url.trim())}`;
   };
   return (
@@ -43,6 +49,7 @@ function Index() {
             GO
           </button>
         </form>
+        <a href="/results?q=" className="mt-4 inline-block text-sm text-muted-foreground underline-offset-4 hover:underline">動画を検索する →</a>
         <p className="mt-6 text-xs text-muted-foreground">※ 閲覧専用です。すべての制限の解除は保証できません。</p>
         <footer className="mt-10 text-xs text-muted-foreground">© lifly</footer>
       </div>
