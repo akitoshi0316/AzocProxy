@@ -14,3 +14,4 @@
 - Guard the proxy with src/lib/proxy-guard.ts: on anomalous request/failure rates it severs the connection and serves a 503 maintenance page for the lockout period. Never disable this to "fix" errors.
 - Upstream relay: proxy-handler fetches via optional UPSTREAM_PROXY_URL template ({url}), falling back to direct fetch; why: hosting IPs get blocked by some sites.
 - YouTube viewing goes through Piped relays via src/lib/youtube.functions.ts, and media bytes only through /public/yt-media (allow-listed hosts, own guard bucket); why: the browser must never contact Google or relay domains directly.
+- Resolve playback in youtube-relay.server.ts with bounded media-byte probes, fresh-URL recovery and approved-relay failover; validate every media redirect and show a retryable unavailable state when all relays fail, because successful metadata alone does not prove video availability.

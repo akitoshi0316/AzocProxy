@@ -14,7 +14,7 @@ async function handle(request: Request) {
   try {
     if (!encoded || encoded.length > 65536) throw new Error();
     target = new URL(decodeTarget(encoded));
-    if (target.protocol !== "https:" || !isAllowedMediaHost(target.hostname) || target.port) throw new Error();
+    if (target.protocol !== "https:" || !isAllowedMediaHost(target.hostname) || target.port || target.username || target.password) throw new Error();
   } catch {
     return new Response("Invalid media url", { status: 400 });
   }
@@ -23,7 +23,8 @@ async function handle(request: Request) {
   if (range && /^bytes=\d*-\d*$/.test(range)) headers["range"] = range;
   let res: Response;
   try {
-    res = await fetch(target.toString(), { headers, redirect: "follow", signal: AbortSignal.timeout(30000) });
+    const { fetchRelayMedia } = await import("@/lib/youtube-relay.server");
+    res = await fetchRelayMedia(target, headers, AbortSignal.timeout(30000));
   } catch {
     recordOutcome(key, 502);
     return new Response("Media fetch failed", { status: 502 });

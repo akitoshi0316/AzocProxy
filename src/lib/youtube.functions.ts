@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { isVideoId, mediaUrl } from "@/lib/youtube";
+import { clientKey, checkGuard, recordOutcome } from "@/lib/proxy-guard";
 
 // Piped API relays, tried in order; the first healthy one wins.
 const INSTANCES = [
@@ -47,33 +49,32 @@ function toCard(i: PipedItem): VideoCard | null {
 }
 
 export const getVideo = createServerFn({ method: "GET" })
-  .inputValidator((d: { id: string }) => {
+  .inputValidator((d: { id: string; refresh?: boolean }) => {
     if (!isVideoId(d.id)) throw new Error("Invalid video id");
-    return d;
+    return { id: d.id, refresh: d.refresh === true };
   })
   .handler(async ({ data }) => {
-    type S = { url: string; quality: string; mimeType: string; videoOnly: boolean };
-    const v = await piped<{
-      title: string; description: string; uploader: string; uploaderAvatar: string;
-      uploaderSubscriberCount: number; uploaderVerified: boolean; thumbnailUrl: string;
-      views: number; likes: number; uploadDate: string; duration: number;
-      videoStreams: S[]; relatedStreams: PipedItem[];
-    }>(`/streams/${data.id}`);
-    const streams = (v.videoStreams ?? [])
-      .filter((s) => !s.videoOnly && s.mimeType?.startsWith("video/mp4") && /^\d+p/.test(s.quality))
+    const key = `yt:${clientKey(getRequest())}`;
+    const verdict = checkGuard(key);
+    if (!verdict.allowed) throw new Error("安全のため一時停止しています。しばらく待って再試行してください。");
+    const { resolveRelayVideo } = await import("@/lib/youtube-relay.server");
+    const result = await resolveRelayVideo(data.id, data.refresh);
+    if (result.error) recordOutcome(key, 502);
+    const v = result.video;
+    const streams = result.streams
       .map((s) => ({ quality: s.quality, url: mediaUrl(s.url) }))
-      .filter((s) => s.url)
-      .sort((a, b) => parseInt(b.quality) - parseInt(a.quality));
+      .filter((s) => s.url);
     // Strip HTML from description but keep line breaks.
-    const description = (v.description ?? "")
+    const description = (v?.description ?? "")
       .replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")
       .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
     return {
-      id: data.id, title: v.title, description, author: v.uploader,
-      authorAvatar: mediaUrl(v.uploaderAvatar), subscribers: v.uploaderSubscriberCount ?? 0,
-      verified: !!v.uploaderVerified, poster: mediaUrl(v.thumbnailUrl), views: v.views ?? 0,
-      likes: v.likes ?? 0, uploadDate: v.uploadDate ?? "", duration: v.duration ?? 0, streams,
-      related: (v.relatedStreams ?? []).map(toCard).filter((c): c is VideoCard => !!c),
+      id: data.id, title: v?.title ?? "動画情報を取得できませんでした", description, author: v?.uploader ?? "",
+      authorAvatar: mediaUrl(v?.uploaderAvatar), subscribers: v?.uploaderSubscriberCount ?? 0,
+      verified: !!v?.uploaderVerified, poster: mediaUrl(v?.thumbnailUrl), views: v?.views ?? 0,
+      likes: v?.likes ?? 0, uploadDate: v?.uploadDate ?? "", duration: v?.duration ?? 0, streams,
+      playbackError: result.error,
+      related: (v?.relatedStreams ?? []).map(toCard).filter((c): c is VideoCard => !!c),
     };
   });
 

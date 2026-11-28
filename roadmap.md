@@ -1,4 +1,8 @@
 - [x] Route page links, images, styles and GET searches through the server.
 - [x] Prevent direct script requests and protect the app origin.
 - [x] Verify server-mediated browsing and existing routing tests.
-- [x] Use the uploaded az monogram as favicon and app icon; name the app AzocProxy.- [x] YouTube風の動画視聴・コメント・検索（/watch, /results）
+- [x] Use the uploaded az monogram as favicon and app icon; name the app AzocProxy.
+- [x] YouTube風の動画視聴・コメント・検索（/watch, /results）
+- [x] Diagnose playback 403 and add bounded relay recovery without direct Google requests.
+- [x] Test fresh-URL recovery, approved-relay failover, Range forwarding and redirect restrictions; verify real search → watch → retry and unavailable-relay states in the browser.
+- [ ] Restore and verify real video playback: blocked by external relays returning 403/500/502; requires a relay that successfully delivers video bytes.

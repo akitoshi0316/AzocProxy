@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ThumbsUp, Heart, Pin, BadgeCheck } from "lucide-react";
 import { YtHeader } from "@/components/yt/YtHeader";
+import { YtPlayer } from "@/components/yt/YtPlayer";
 import { getVideo, getComments, type YtComment } from "@/lib/youtube.functions";
 import { formatCount, formatDuration, isVideoId } from "@/lib/youtube";
 
@@ -30,22 +31,14 @@ export const Route = createFileRoute("/watch")({
 
 function Watch() {
   const video = Route.useLoaderData();
-  const [quality, setQuality] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  useEffect(() => { setQuality(0); setExpanded(false); }, [video.id]);
-  const src = video.streams[quality]?.url ?? "";
+  useEffect(() => { setExpanded(false); }, [video.id]);
   return (
     <div className="min-h-screen bg-yt-bg text-yt-text">
       <YtHeader />
       <main className="mx-auto flex max-w-[1700px] flex-col gap-6 px-4 pb-10 pt-4 lg:flex-row lg:px-6">
         <section className="min-w-0 flex-1">
-          <div className="aspect-video w-full overflow-hidden rounded-xl bg-yt-surface">
-            {src ? (
-              <video key={src} src={src} poster={video.poster || undefined} controls autoPlay playsInline className="h-full w-full bg-yt-bg" />
-            ) : (
-              <p className="flex h-full items-center justify-center text-yt-muted">この動画は再生できません</p>
-            )}
-          </div>
+          <YtPlayer key={video.id} id={video.id} poster={video.poster} streams={video.streams} playbackError={video.playbackError} />
           <h1 className="mt-3 text-xl font-bold leading-7">{video.title}</h1>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -57,11 +50,6 @@ function Watch() {
             </div>
             <div className="flex items-center gap-2">
               <span className="flex h-9 items-center gap-2 rounded-full bg-yt-surface px-4 text-sm font-medium"><ThumbsUp className="h-4 w-4" />{formatCount(video.likes)}</span>
-              {video.streams.length > 1 && (
-                <select value={quality} onChange={(e) => setQuality(Number(e.target.value))} aria-label="画質" className="h-9 rounded-full bg-yt-surface px-3 text-sm outline-none hover:bg-yt-hover">
-                  {video.streams.map((s, i) => <option key={s.quality} value={i}>{s.quality}</option>)}
-                </select>
-              )}
             </div>
           </div>
           <button onClick={() => setExpanded((x) => !x)} className="mt-3 block w-full rounded-xl bg-yt-surface p-3 text-left text-sm hover:bg-yt-hover">
