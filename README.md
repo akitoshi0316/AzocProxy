@@ -1,4 +1,4 @@
-# AzocProxy
+# OzaProxy
 
 サーバー経由でWebを閲覧するプロキシ。
 

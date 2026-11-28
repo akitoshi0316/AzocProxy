@@ -14,10 +14,10 @@ export const Route = createFileRoute("/watch")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData ? `${loaderData.title} — AzocProxy` : "動画を再生 — AzocProxy" },
-      { name: "description", content: "AzocProxy経由で動画とコメントを視聴します。" },
-      { property: "og:title", content: loaderData?.title ?? "動画を再生 — AzocProxy" },
-      { property: "og:description", content: "AzocProxy経由で動画とコメントを視聴します。" },
+      { title: loaderData ? `${loaderData.title} — OzaTube` : "動画を再生 — OzaTube" },
+      { name: "description", content: "OzaTubeで動画とコメントを視聴します。" },
+      { property: "og:title", content: loaderData?.title ?? "動画を再生 — OzaTube" },
+      { property: "og:description", content: "OzaTubeで動画とコメントを視聴します。" },
       { property: "og:type", content: "video.other" },
       { name: "twitter:card", content: "summary" },
     ],

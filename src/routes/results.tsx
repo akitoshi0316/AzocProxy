@@ -9,9 +9,9 @@ export const Route = createFileRoute("/results")({
   loader: ({ deps }) => (deps.q.trim() ? searchVideos({ data: { q: deps.q } }) : Promise.resolve([])),
   head: () => ({
     meta: [
-      { title: "動画検索 — AzocProxy" },
-      { name: "description", content: "フィルター越しでも動画を検索・視聴できるAzocProxyの動画検索。" },
-      { property: "og:title", content: "動画検索 — AzocProxy" },
+      { title: "動画検索 — OzaTube" },
+      { name: "description", content: "フィルター越しでも動画を検索・視聴できるOzaTubeの動画検索。" },
+      { property: "og:title", content: "動画検索 — OzaTube" },
       { property: "og:description", content: "フィルター越しでも動画を検索・視聴できます。" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

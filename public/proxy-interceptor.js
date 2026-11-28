@@ -1,4 +1,4 @@
-/* AzocProxy request interceptor.
+/* OzaProxy request interceptor.
    Runs inside the sandboxed proxied document and forces dynamic requests
    (fetch, XHR, beacons, EventSource) back through the proxy so third-party
    pages never talk to the network directly. WebSocket and Worker are

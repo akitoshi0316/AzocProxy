@@ -20,7 +20,7 @@ export function YtHeader({ initial = "" }: { initial?: string }) {
       <Link to="/" className="flex shrink-0 items-center gap-1.5">
         <img src={logo.url} alt="" className="h-7 w-7 rounded-md" />
         <span className="font-semibold tracking-tight text-yt-text">
-          Azoc<span className="text-yt-red">Tube</span>
+          Oza<span className="text-yt-red">Tube</span>
         </span>
       </Link>
       <form onSubmit={submit} className="mx-auto flex w-full max-w-xl">

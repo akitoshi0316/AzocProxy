@@ -13,7 +13,7 @@ async function piped<T>(path: string): Promise<T> {
   for (const base of INSTANCES) {
     try {
       const r = await fetch(base + path, {
-        headers: { accept: "application/json", "user-agent": "Mozilla/5.0 AzocProxy" },
+        headers: { accept: "application/json", "user-agent": "Mozilla/5.0 OzaProxy" },
         signal: AbortSignal.timeout(10000),
       });
       if (!r.ok) { last = `HTTP ${r.status}`; continue; }

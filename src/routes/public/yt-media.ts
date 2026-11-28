@@ -18,7 +18,7 @@ async function handle(request: Request) {
   } catch {
     return new Response("Invalid media url", { status: 400 });
   }
-  const headers: Record<string, string> = { "user-agent": "Mozilla/5.0 AzocProxy" };
+  const headers: Record<string, string> = { "user-agent": "Mozilla/5.0 OzaProxy" };
   const range = request.headers.get("range");
   if (range && /^bytes=\d*-\d*$/.test(range)) headers["range"] = range;
   let res: Response;

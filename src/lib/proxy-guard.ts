@@ -54,7 +54,7 @@ export function checkGuard(
   ) {
     lockedUntil = now + LOCKOUT_MS;
     console.error(
-      `AzocProxy guard: anomaly detected from "${key}" — proxy connection severed for ${LOCKOUT_MS / 1000}s`,
+      `OzaProxy guard: anomaly detected from "${key}" — proxy connection severed for ${LOCKOUT_MS / 1000}s`,
     );
     return { allowed: false, retryAfter: Math.ceil(LOCKOUT_MS / 1000) };
   }
@@ -72,7 +72,7 @@ export function recordOutcome(key: string, status: number, now = Date.now()) {
 export function guardResponse(retryAfter: number): Response {
   const minutes = Math.max(1, Math.ceil(retryAfter / 60));
   return new Response(
-    `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>AzocProxy — 一時停止中</title></head>` +
+    `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>OzaProxy — 一時停止中</title></head>` +
       `<body style="font-family:sans-serif;background:#0f0a1e;color:#e6e1f5;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0">` +
       `<div style="text-align:center;max-width:32rem;padding:2rem">` +
       `<h1>一時的に停止しています</h1>` +

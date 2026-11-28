@@ -36,7 +36,7 @@ export async function handleProxy(request: Request) {
     const options: RequestInit = {
       method: "GET",
       headers: {
-        "user-agent": request.headers.get("user-agent") ?? "Mozilla/5.0 AzocProxy",
+        "user-agent": request.headers.get("user-agent") ?? "Mozilla/5.0 OzaProxy",
         accept: request.headers.get("accept") ?? "*/*",
         "accept-language": request.headers.get("accept-language") ?? "ja,en;q=0.8",
         "sec-fetch-mode": "navigate",
